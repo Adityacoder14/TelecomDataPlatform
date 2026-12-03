@@ -1,0 +1,13 @@
+{
+    // Live Server: serve the frontend folder, so "Go Live" opens the app directly
+    // at http://127.0.0.1:5500/ instead of showing a folder list.
+    "liveServer.settings.root": "/frontend",
+    "liveServer.settings.port": 5500,
+    "liveServer.settings.host": "127.0.0.1",
+
+    // Don't reload the browser when backend Python files change
+    "liveServer.settings.ignoreFiles": [
+        "backend/**",
+        ".vscode/**"
+    ]
+}

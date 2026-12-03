@@ -1,0 +1,30 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets - never commit these
+backend/.secret_key
+.env
+
+# Filled-in SQL script with the app password
+sql/*.local.sql
+
+# Data platform: generated data, warehouse files and dbt build output
+data_platform/data/
+data_platform/dbt/telecom_dw/target/
+data_platform/dbt/telecom_dw/logs/
+data_platform/dbt/telecom_dw/dbt_packages/
+logs/
+*.duckdb
+*.duckdb.wal
+
+# Local copies and backups (not part of the project)
+_backup_*/
+*.zip
+.venv/
+data_platform/data_*/
+
+# dbt writes an anonymous user id here
+data_platform/dbt/telecom_dw/.user.yml

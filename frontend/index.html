@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telecom Management System</title>
+    <link rel="stylesheet" href="style.css?v=10">
+</head>
+
+<body class="logged-out">
+
+    <!-- =====================================================
+         LOGIN SCREEN
+         Shown until someone logs in. The very first time (no
+         accounts yet) it asks to create the administrator.
+    ====================================================== -->
+    <div id="auth-screen" class="auth-screen">
+
+        <form id="login-form" class="auth-card" novalidate>
+
+            <div class="auth-logo">
+                <div class="logo-icon">T</div>
+                <div>
+                    <h2>Telecom</h2>
+                    <span>Management System</span>
+                </div>
+            </div>
+
+            <h1 id="auth-title">Sign in</h1>
+            <p id="auth-subtitle" class="auth-subtitle">Enter your username and password.</p>
+
+            <div class="alert form-error" hidden></div>
+
+            <label class="form-field">
+                <span>Username</span>
+                <input type="text" name="Username" autocomplete="username" maxlength="50" required>
+                <small class="field-error"></small>
+            </label>
+
+            <label class="form-field">
+                <span>Password</span>
+                <input type="password" name="Password" autocomplete="current-password" required>
+                <small class="field-error"></small>
+            </label>
+
+            <label class="form-field" id="auth-confirm-field" hidden>
+                <span>Confirm Password</span>
+                <input type="password" name="ConfirmPassword" autocomplete="new-password">
+                <small class="field-error"></small>
+            </label>
+
+            <button type="submit" class="primary-btn auth-submit" id="auth-submit-btn">Sign in</button>
+
+            <p class="auth-footnote">Forgot your password? Ask the administrator to reset it.</p>
+
+        </form>
+
+    </div>
+
+
+    <div class="app">
+
+        <!-- =====================================================
+             SIDEBAR
+        ====================================================== -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <div class="logo-icon">T</div>
+                <div class="logo-text">
+                    <h2>Telecom</h2>
+                    <span>Management System</span>
+                </div>
+            </div>
+
+            <!-- Each link says which section it opens via data-section.
+                 script.js handles the clicks. -->
+            <nav id="main-nav">
+
+                <a href="#account" class="nav-item" data-section="account" data-roles="customer">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">My Account</span>
+                </a>
+
+                <a href="#dashboard" class="nav-item active" data-section="dashboard" data-roles="admin">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Dashboard</span>
+                </a>
+
+                <a href="#customers" class="nav-item" data-section="customers" data-roles="admin">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-label">Customers</span>
+                </a>
+
+                <a href="#sims" class="nav-item" data-section="sims">
+                    <span class="nav-icon">📱</span>
+                    <span class="nav-label" data-customer-text="My SIM Cards">SIM Cards</span>
+                </a>
+
+                <a href="#plans" class="nav-item" data-section="plans">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-label">Plans</span>
+                </a>
+
+                <a href="#recharges" class="nav-item" data-section="recharges">
+                    <span class="nav-icon">💳</span>
+                    <span class="nav-label" data-customer-text="My Recharges">Recharges</span>
+                </a>
+
+                <a href="#bills" class="nav-item" data-section="bills">
+                    <span class="nav-icon">🧾</span>
+                    <span class="nav-label" data-customer-text="My Bills">Bills</span>
+                </a>
+
+                <a href="#payments" class="nav-item" data-section="payments">
+                    <span class="nav-icon">💰</span>
+                    <span class="nav-label" data-customer-text="My Payments">Payments</span>
+                </a>
+
+                <a href="#tickets" class="nav-item" data-section="tickets">
+                    <span class="nav-icon">🎫</span>
+                    <span class="nav-label" data-customer-text="My Tickets">Support Tickets</span>
+                </a>
+
+                <a href="#usage" class="nav-item" data-section="usage">
+                    <span class="nav-icon">📶</span>
+                    <span class="nav-label" data-customer-text="My Usage">Data Usage</span>
+                </a>
+
+                <a href="#churn" class="nav-item" data-section="churn" data-roles="admin">
+                    <span class="nav-icon">🚨</span>
+                    <span class="nav-label">Churn Risk</span>
+                </a>
+
+                <a href="#assistant" class="nav-item" data-section="assistant">
+                    <span class="nav-icon">🤖</span>
+                    <span class="nav-label">AI Assistant</span>
+                </a>
+
+                <a href="#users" class="nav-item" data-section="users" data-roles="admin">
+                    <span class="nav-icon">🔐</span>
+                    <span class="nav-label">Users &amp; Logins</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span>Telecom Management System</span>
+                <small>Version 4.1.0</small>
+            </div>
+
+        </aside>
+
+
+        <!-- =====================================================
+             MAIN CONTENT
+        ====================================================== -->
+        <main class="main">
+
+            <!-- Topbar -->
+            <header class="topbar">
+
+                <div>
+                    <h1 id="page-title">Dashboard</h1>
+                    <p id="welcome-text">Welcome to Telecom Management System</p>
+                </div>
+
+                <div class="topbar-right">
+
+                    <!-- Filled in by checkAPIConnection() in script.js -->
+                    <div id="api-status" class="status checking">
+                        <span class="status-dot"></span>
+                        Checking API…
+                    </div>
+
+                    <div class="user-menu">
+                        <span class="user-badge">
+                            <span id="user-name">—</span>
+                            <small id="user-role" class="badge gray">—</small>
+                        </span>
+                        <button type="button" class="link-btn" id="change-password-btn">Change password</button>
+                        <button type="button" class="secondary-btn small" id="logout-btn">Log out</button>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- =================== MY ACCOUNT (customer) =================== -->
+            <section id="account" class="section">
+
+                <div id="account-alert" class="alert" hidden></div>
+
+                <div class="cards">
+
+                    <div class="card">
+                        <div class="card-icon">📱</div>
+                        <div>
+                            <p>My Active SIM Cards</p>
+                            <h2 id="acc-active-sims">—</h2>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">🧾</div>
+                        <div>
+                            <p>Amount Due</p>
+                            <h2 id="acc-amount-due">—</h2>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">💳</div>
+                        <div>
+                            <p>Total Recharged</p>
+                            <h2 id="acc-total-recharged">—</h2>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">🎫</div>
+                        <div>
+                            <p>Open Tickets</p>
+                            <h2 id="acc-open-tickets">—</h2>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="dashboard-grid">
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <h2>Bills to Pay</h2>
+                            <button type="button" data-section="bills">All bills</button>
+                        </div>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Bill</th>
+                                        <th>Due Date</th>
+                                        <th>Balance</th>
+                                        <th>Status</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="account-bills">
+                                    <tr class="table-message">
+                                        <td colspan="5">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <h2>My Details</h2>
+                        </div>
+
+                        <div class="system-status" id="account-profile">
+                            <div class="system-item"><span>Name</span><strong id="acc-name">—</strong></div>
+                            <div class="system-item"><span>Phone</span><strong id="acc-phone">—</strong></div>
+                            <div class="system-item"><span>Email</span><strong id="acc-email">—</strong></div>
+                            <div class="system-item"><span>City</span><strong id="acc-city">—</strong></div>
+                            <div class="system-item"><span>Customer since</span><strong id="acc-since">—</strong></div>
+                        </div>
+
+                        <p class="form-note">To change your details, please raise a support ticket.</p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================== DASHBOARD =================== -->
+            <section id="dashboard" class="section active-section">
+
+                <!-- Shown only when the dashboard cannot load -->
+                <div id="dashboard-alert" class="alert" hidden></div>
+
+                <div class="cards">
+
+                    <div class="card">
+                        <div class="card-icon">👥</div>
+                        <div>
+                            <p>Total Customers</p>
+                            <h2 id="total-customers">—</h2>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">📱</div>
+                        <div>
+                            <p>Active SIM Cards</p>
+                            <h2 id="total-sims">—</h2>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">💰</div>
+                        <div>
+                            <p>Total Payments</p>
+                            <h2 id="total-payments">—</h2>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">🎫</div>
+                        <div>
+                            <p>Open Tickets</p>
+                            <h2 id="open-tickets">—</h2>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">💳</div>
+                        <div>
+                            <p>Recharge Revenue</p>
+                            <h2 id="kpi-recharge-revenue">—</h2>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">🧾</div>
+                        <div>
+                            <p>Total Billed (incl. GST)</p>
+                            <h2 id="kpi-total-billing">—</h2>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">⏳</div>
+                        <div>
+                            <p>Unpaid Bills</p>
+                            <h2 id="kpi-unpaid-bills">—</h2>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">📉</div>
+                        <div>
+                            <p>Outstanding Amount</p>
+                            <h2 id="kpi-outstanding">—</h2>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-grid">
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <h2>Recent Customers</h2>
+                            <button type="button" data-section="customers">
+                                View All
+                            </button>
+                        </div>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Phone</th>
+                                        <th>City</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-customers">
+                                    <tr class="table-message">
+                                        <td colspan="4">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <h2>System Status</h2>
+                        </div>
+
+                        <!-- Live values from GET /health -->
+                        <div class="system-status">
+
+                            <div class="system-item">
+                                <span>FastAPI Backend</span>
+                                <strong id="status-api" class="muted">Checking…</strong>
+                            </div>
+
+                            <div class="system-item">
+                                <span>SQL Server Database</span>
+                                <strong id="status-db" class="muted">Checking…</strong>
+                            </div>
+
+                            <div class="system-item">
+                                <span>API Version</span>
+                                <strong id="status-version" class="muted">—</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================== CUSTOMERS =================== -->
+            <section id="customers" class="section">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Customers</h2>
+                        <p>Manage telecom customers</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="add-customer-btn">
+                        + Add Customer
+                    </button>
+                </div>
+
+                <div class="panel">
+
+                    <div class="search-box">
+                        <input type="text" id="customer-search" class="table-search"
+                               data-target="customers-table"
+                               placeholder="Search customers..." autocomplete="off">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>City</th>
+                                    <th>Registration Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customers-table">
+                                <tr class="table-message">
+                                    <td colspan="7">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================== SIM CARDS =================== -->
+            <section id="sims" class="section">
+
+                <div class="section-header">
+                    <div>
+                        <h2 data-customer-text="My SIM Cards">SIM Cards</h2>
+                        <p data-customer-text="Your SIM cards and their plans">Manage SIM cards and assignments</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="add-sim-btn" data-roles="admin">
+                        + Add SIM Card
+                    </button>
+                </div>
+
+                <div class="panel">
+
+                    <div class="search-box">
+                        <input type="text" class="table-search" data-target="sims-table"
+                               placeholder="Search SIM number, customer, plan, status..." autocomplete="off">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>SIM Number</th>
+                                    <th data-roles="admin">Customer</th>
+                                    <th>Plan</th>
+                                    <th>Activation Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sims-table">
+                                <tr class="table-message">
+                                    <td colspan="7">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================== PLANS =================== -->
+            <section id="plans" class="section">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Plans</h2>
+                        <p data-customer-text="Plans available to you">Telecom plans offered to customers</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="add-plan-btn" data-roles="admin">
+                        + Add Plan
+                    </button>
+                </div>
+
+                <div class="panel">
+
+                    <div class="search-box">
+                        <input type="text" class="table-search" data-target="plans-table"
+                               placeholder="Search plans..." autocomplete="off">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Plan Name</th>
+                                    <th>Type</th>
+                                    <th>Monthly Price</th>
+                                    <th>Data</th>
+                                    <th>Voice Minutes</th>
+                                    <th>SMS</th>
+                                    <th data-roles="admin">SIMs Using</th>
+                                    <th data-roles="admin">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="plans-table">
+                                <tr class="table-message">
+                                    <td colspan="9">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================== RECHARGES =================== -->
+            <section id="recharges" class="section">
+
+                <div class="section-header">
+                    <div>
+                        <h2 data-customer-text="My Recharges">Recharges</h2>
+                        <p>Recharge transaction history (newest first)</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="add-recharge-btn">
+                        + New Recharge
+                    </button>
+                </div>
+
+                <div class="panel">
+
+                    <div class="search-box">
+                        <input type="text" class="table-search" data-target="recharges-table"
+                               placeholder="Search SIM, customer, payment mode..." autocomplete="off">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>SIM</th>
+                                    <th data-roles="admin">Customer</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Payment Mode</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recharges-table">
+                                <tr class="table-message">
+                                    <td colspan="6">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================== BILLS =================== -->
+            <section id="bills" class="section">
+
+                <div class="section-header">
+                    <div>
+                        <h2 data-customer-text="My Bills">Bills</h2>
+                        <p data-customer-text="Your bills (prices include 18% GST)">Customer billing (18% GST is added automatically)</p>
+                    </div>
+                    <div class="header-actions" data-roles="admin">
+                        <button type="button" class="secondary-btn" id="update-overdue-btn">
+                            Mark Overdue Bills
+                        </button>
+                        <button type="button" class="primary-btn" id="add-bill-btn">
+                            + New Bill
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel">
+
+                    <div class="search-box">
+                        <input type="text" class="table-search" data-target="bills-table"
+                               placeholder="Search customer, SIM, status..." autocomplete="off">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bill ID</th>
+                                    <th data-roles="admin">Customer</th>
+                                    <th>SIM</th>
+                                    <th>Bill Date</th>
+                                    <th>Due Date</th>
+                                    <th>Total</th>
+                                    <th>Paid</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bills-table">
+                                <tr class="table-message">
+                                    <td colspan="10">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================== PAYMENTS =================== -->
+            <section id="payments" class="section">
+
+                <div class="section-header">
+                    <div>
+                        <h2 data-customer-text="My Payments">Payments</h2>
+                        <p>Payment transaction history (newest first)</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="add-payment-btn">
+                        <span data-customer-text="+ Pay a Bill">+ Record Payment</span>
+                    </button>
+                </div>
+
+                <div class="panel">
+
+                    <div class="search-box">
+                        <input type="text" class="table-search" data-target="payments-table"
+                               placeholder="Search bill, customer, payment mode..." autocomplete="off">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Payment ID</th>
+                                    <th>Bill</th>
+                                    <th data-roles="admin">Customer</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Payment Mode</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payments-table">
+                                <tr class="table-message">
+                                    <td colspan="6">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================== SUPPORT TICKETS =================== -->
+            <section id="tickets" class="section">
+
+                <div class="section-header">
+                    <div>
+                        <h2 data-customer-text="My Support Tickets">Support Tickets</h2>
+                        <p data-customer-text="Need help? Raise a ticket and we will get back to you.">Customer support management (newest first)</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="add-ticket-btn">
+                        + New Ticket
+                    </button>
+                </div>
+
+                <div class="panel">
+
+                    <div class="search-box">
+                        <input type="text" class="table-search" data-target="tickets-table"
+                               placeholder="Search customer, subject, status, priority..." autocomplete="off">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ticket ID</th>
+                                    <th data-roles="admin">Customer</th>
+                                    <th>Subject</th>
+                                    <th data-roles="admin">AI Category</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                    <th data-roles="admin">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tickets-table">
+                                <tr class="table-message">
+                                    <td colspan="7">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- =================== DATA USAGE =================== -->
+            <section id="usage" class="section">
+
+                <div class="section-header">
+                    <div>
+                        <h2 data-customer-text="My Usage">Data Usage</h2>
+                        <p data-customer-text="Data, calls and SMS used by your SIM cards in the last 30 days">Daily data, call and SMS usage per SIM card (last 30 days)</p>
+                    </div>
+                    <div class="header-actions" data-roles="admin">
+                        <button type="button" class="secondary-btn" id="demo-usage-btn">Generate sample data</button>
+                        <button type="button" class="secondary-btn" id="remove-demo-usage-btn" hidden>Remove sample data</button>
+                        <button type="button" class="primary-btn" id="add-usage-btn">+ Record Usage</button>
+                    </div>
+                </div>
+
+                <div id="usage-alert" class="alert" hidden></div>
+                <div id="usage-demo-note" class="alert info" hidden></div>
+
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-icon">📶</div>
+                        <div><p>Data used (30 days)</p><h2 id="usage-total-data">—</h2></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">📞</div>
+                        <div><p>Call minutes (30 days)</p><h2 id="usage-total-minutes">—</h2></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">✉️</div>
+                        <div><p>SMS (30 days)</p><h2 id="usage-total-sms">—</h2></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">📱</div>
+                        <div><p>SIM cards with usage</p><h2 id="usage-sims-with-data">—</h2></div>
+                    </div>
+                </div>
+
+                <div class="panel usage-chart-panel">
+                    <div class="panel-header">
+                        <h2>Daily data use, last 30 days (GB)</h2>
+                        <span class="muted small-text" id="usage-chart-note"></span>
+                    </div>
+                    <div id="usage-chart" class="bar-chart" role="img" aria-label="Daily data use for the last 30 days"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Per SIM card: last 30 days vs plan</h2>
+                    </div>
+
+                    <div class="search-box">
+                        <input type="text" class="table-search" data-target="usage-sims-table"
+                               placeholder="Search SIM, customer, plan..." autocomplete="off">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>SIM</th>
+                                    <th data-roles="admin">Customer</th>
+                                    <th>Plan</th>
+                                    <th>Status</th>
+                                    <th>Data</th>
+                                    <th>Minutes</th>
+                                    <th>SMS</th>
+                                    <th>vs 30 days before</th>
+                                    <th>Last used</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usage-sims-table">
+                                <tr class="table-message"><td colspan="9">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Daily records</h2>
+                        <select id="usage-records-days" class="compact-select" aria-label="Period">
+                            <option value="7">Last 7 days</option>
+                            <option value="30">Last 30 days</option>
+                            <option value="60" data-roles="admin">Last 60 days</option>
+                        </select>
+                    </div>
+
+                    <div class="search-box">
+                        <input type="text" class="table-search" data-target="usage-records-table"
+                               placeholder="Search date, SIM, customer..." autocomplete="off">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>SIM</th>
+                                    <th data-roles="admin">Customer</th>
+                                    <th>Data</th>
+                                    <th>Minutes</th>
+                                    <th>SMS</th>
+                                    <th data-roles="admin">Source</th>
+                                    <th data-roles="admin">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usage-records-table">
+                                <tr class="table-message"><td colspan="8">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- =================== CHURN RISK (admin) =================== -->
+            <section id="churn" class="section">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Churn Risk</h2>
+                        <p>Customers who may leave, why, and what to do. Rule-based score (not a trained model): each warning sign adds points, up to 100.</p>
+                    </div>
+                </div>
+
+                <div id="churn-alert" class="alert" hidden></div>
+                <div id="churn-usage-note" class="alert info" hidden></div>
+
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-icon risk-high">▲</div>
+                        <div><p>High risk (60+)</p><h2 id="churn-high">—</h2></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon risk-medium">■</div>
+                        <div><p>Medium risk (30–59)</p><h2 id="churn-medium">—</h2></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon risk-low">●</div>
+                        <div><p>Low risk (under 30)</p><h2 id="churn-low">—</h2></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">👤</div>
+                        <div><p>Not scored (no SIM card)</p><h2 id="churn-not-scored">—</h2></div>
+                    </div>
+                </div>
+
+                <div class="stacked-panels">
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>Customers by risk</h2>
+                            <div class="chip-row compact" id="churn-filter">
+                                <button type="button" class="chip active" data-level="">All</button>
+                                <button type="button" class="chip" data-level="High">High</button>
+                                <button type="button" class="chip" data-level="Medium">Medium</button>
+                                <button type="button" class="chip" data-level="Low">Low</button>
+                            </div>
+                        </div>
+
+                        <div class="search-box">
+                            <input type="text" class="table-search" data-target="churn-table"
+                                   placeholder="Search customer, city, reason..." autocomplete="off">
+                        </div>
+
+                        <div class="table-container">
+                            <table class="churn-table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Risk</th>
+                                        <th>Why</th>
+                                        <th>Suggested action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="churn-table">
+                                    <tr class="table-message"><td colspan="4">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>How the score works</h2>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr><th>Warning sign</th><th>Points</th></tr></thead>
+                                <tbody id="churn-rules"></tbody>
+                            </table>
+                        </div>
+                        <p class="form-note">Levels: 60+ High, 30–59 Medium, under 30 Low. Usage signs only count
+                            when usage is recorded on the Data Usage page. The database has no record of customers
+                            who actually left, so this is not a trained model and its accuracy cannot be measured yet.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================== AI ASSISTANT =================== -->
+            <section id="assistant" class="section">
+
+                <div class="section-header">
+                    <div>
+                        <h2>AI Assistant</h2>
+                        <p data-customer-text="Ask about your account, or find the best plan for you">Ask questions about your business, or find the best plan for a customer</p>
+                    </div>
+                </div>
+
+                <div id="ai-unavailable" class="alert" hidden></div>
+
+                <div class="assistant-grid">
+
+                    <!-- Ask a question -->
+                    <div class="panel chat-panel">
+
+                        <div class="panel-header">
+                            <h2>Ask a question</h2>
+                            <button type="button" id="chat-clear-btn">Clear</button>
+                        </div>
+
+                        <div id="chat-log" class="chat-log" aria-live="polite">
+                            <div class="chat-message bot">
+                                <div class="chat-bubble">
+                                    <strong>Hi! I can answer questions using your live data.</strong>
+                                    <p>Type a question below or click an example. I only read data — I never change anything.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="chat-suggestions" class="chip-row"></div>
+
+                        <form id="chat-form" class="chat-form" autocomplete="off">
+                            <input type="text" name="Question" maxlength="300" placeholder="e.g. Which bills are unpaid?" required>
+                            <button type="submit" class="primary-btn" id="chat-send-btn">Ask</button>
+                        </form>
+
+                    </div>
+
+                    <!-- Plan recommender -->
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <h2>Plan Recommender</h2>
+                        </div>
+
+                        <form id="plan-recommend-form" novalidate>
+
+                            <p class="form-note recommend-intro">Enter what you need each plan period. Leave a field at 0 if it doesn't matter.</p>
+
+                            <div class="form-grid">
+
+                                <label class="form-field">
+                                    <span>Data needed (GB)</span>
+                                    <input type="number" name="DataGB" min="0" step="0.5" value="2">
+                                    <small class="field-error"></small>
+                                </label>
+
+                                <label class="form-field">
+                                    <span>Call minutes</span>
+                                    <input type="number" name="VoiceMinutes" min="0" step="50" value="500">
+                                    <small class="field-error"></small>
+                                </label>
+
+                                <label class="form-field">
+                                    <span>SMS</span>
+                                    <input type="number" name="SMS" min="0" step="10" value="100">
+                                    <small class="field-error"></small>
+                                </label>
+
+                                <label class="form-field">
+                                    <span>Budget (₹/month, optional)</span>
+                                    <input type="number" name="Budget" min="0" step="10" placeholder="No limit">
+                                    <small class="field-error"></small>
+                                </label>
+
+                                <label class="form-field full-width">
+                                    <span>Plan type</span>
+                                    <select name="PlanType">
+                                        <option value="">Either</option>
+                                        <option value="Prepaid">Prepaid</option>
+                                        <option value="Postpaid">Postpaid</option>
+                                    </select>
+                                    <small class="field-error"></small>
+                                </label>
+
+                            </div>
+
+                            <div class="alert form-error" hidden></div>
+
+                            <button type="submit" class="primary-btn full-btn" id="recommend-btn">Find the best plans</button>
+
+                        </form>
+
+                        <div id="plan-results" class="plan-results"></div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================== USERS & LOGINS (admin) =================== -->
+            <section id="users" class="section">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Users &amp; Logins</h2>
+                        <p>Administrator accounts and customer logins</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="add-user-btn">
+                        + Add User
+                    </button>
+                </div>
+
+                <div class="panel">
+
+                    <div class="search-box">
+                        <input type="text" class="table-search" data-target="users-table"
+                               placeholder="Search username, role, customer..." autocomplete="off">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Role</th>
+                                    <th>Linked Customer</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table">
+                                <tr class="table-message">
+                                    <td colspan="6">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- =========================================================
+         POP-UP FORMS (dialogs)
+         Each form has: a title, an error box (.form-error),
+         fields (.form-field with a .field-error under each),
+         and Cancel / Save buttons.
+    ========================================================== -->
+
+
+    <!-- ADD / EDIT CUSTOMER -->
+    <dialog id="customer-dialog" class="modal">
+        <form id="customer-form" novalidate>
+
+            <div class="modal-header">
+                <h2 id="customer-form-title">Add Customer</h2>
+                <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+            </div>
+
+            <div class="alert form-error" hidden></div>
+
+            <div class="form-grid">
+
+                <label class="form-field">
+                    <span>First Name</span>
+                    <input type="text" name="FirstName" maxlength="50" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Last Name</span>
+                    <input type="text" name="LastName" maxlength="50" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Phone</span>
+                    <input type="tel" name="Phone" maxlength="10" inputmode="numeric" placeholder="10 digits" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Email</span>
+                    <input type="email" name="Email" maxlength="100" placeholder="name@example.com" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field full-width">
+                    <span>City</span>
+                    <input type="text" name="City" maxlength="50" required>
+                    <small class="field-error"></small>
+                </label>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" data-close-dialog>Cancel</button>
+                <button type="submit" class="primary-btn" id="customer-save-btn">Save Customer</button>
+            </div>
+
+        </form>
+    </dialog>
+
+
+    <!-- ADD / EDIT SIM CARD -->
+    <dialog id="sim-dialog" class="modal">
+        <form id="sim-form" novalidate>
+
+            <div class="modal-header">
+                <h2 id="sim-form-title">Add SIM Card</h2>
+                <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+            </div>
+
+            <div class="alert form-error" hidden></div>
+
+            <div class="form-grid">
+
+                <label class="form-field">
+                    <span>SIM Number</span>
+                    <input type="text" name="SIMNumber" maxlength="25" autocomplete="off" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Activation Date</span>
+                    <input type="date" name="ActivationDate" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field full-width">
+                    <span>Customer</span>
+                    <select name="CustomerID" required></select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field full-width">
+                    <span>Plan</span>
+                    <select name="PlanID" required></select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Status</span>
+                    <select name="Status" required>
+                        <option value="Active">Active</option>
+                        <option value="Suspended">Suspended</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                    <small class="field-error"></small>
+                </label>
+
+            </div>
+
+            <p id="sim-edit-note" class="form-note" hidden>
+                SIM number and activation date cannot be changed after the SIM is created.
+            </p>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" data-close-dialog>Cancel</button>
+                <button type="submit" class="primary-btn" id="sim-save-btn">Add SIM Card</button>
+            </div>
+
+        </form>
+    </dialog>
+
+
+    <!-- ADD / EDIT PLAN -->
+    <dialog id="plan-dialog" class="modal">
+        <form id="plan-form" novalidate>
+
+            <div class="modal-header">
+                <h2 id="plan-form-title">Add Plan</h2>
+                <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+            </div>
+
+            <div class="alert form-error" hidden></div>
+
+            <div class="form-grid">
+
+                <label class="form-field">
+                    <span>Plan Name</span>
+                    <input type="text" name="PlanName" maxlength="50" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Plan Type</span>
+                    <select name="PlanType" required>
+                        <option value="Prepaid">Prepaid</option>
+                        <option value="Postpaid">Postpaid</option>
+                    </select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Monthly Price (₹)</span>
+                    <input type="number" name="MonthlyPrice" min="0.01" step="0.01" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Data (GB)</span>
+                    <input type="number" name="DataAllowanceGB" min="0" step="0.1" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Voice Minutes</span>
+                    <input type="number" name="VoiceMinutes" min="0" step="1" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>SMS</span>
+                    <input type="number" name="SMSCount" min="0" step="1" required>
+                    <small class="field-error"></small>
+                </label>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" data-close-dialog>Cancel</button>
+                <button type="submit" class="primary-btn" id="plan-save-btn">Add Plan</button>
+            </div>
+
+        </form>
+    </dialog>
+
+
+    <!-- NEW RECHARGE -->
+    <dialog id="recharge-dialog" class="modal">
+        <form id="recharge-form" novalidate>
+
+            <div class="modal-header">
+                <h2>New Recharge</h2>
+                <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+            </div>
+
+            <div class="alert form-error" hidden></div>
+
+            <div class="form-grid">
+
+                <label class="form-field full-width">
+                    <span>SIM Card (active SIMs only)</span>
+                    <select name="SIMID" required></select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Amount (₹)</span>
+                    <input type="number" name="Amount" min="0.01" step="0.01" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field" data-roles="admin">
+                    <span>Recharge Date</span>
+                    <input type="date" name="RechargeDate" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Payment Mode</span>
+                    <select name="PaymentMode" required>
+                        <option value="UPI">UPI</option>
+                        <option value="Card">Card</option>
+                        <option value="Cash">Cash</option>
+                        <option value="NetBanking">NetBanking</option>
+                    </select>
+                    <small class="field-error"></small>
+                </label>
+
+            </div>
+
+            <p class="form-note">Choosing a SIM fills in its plan's monthly price. You can change the amount.</p>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" data-close-dialog>Cancel</button>
+                <button type="submit" class="primary-btn" id="recharge-save-btn">Recharge</button>
+            </div>
+
+        </form>
+    </dialog>
+
+
+    <!-- NEW BILL -->
+    <dialog id="bill-dialog" class="modal">
+        <form id="bill-form" novalidate>
+
+            <div class="modal-header">
+                <h2>New Bill</h2>
+                <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+            </div>
+
+            <div class="alert form-error" hidden></div>
+
+            <div class="form-grid">
+
+                <label class="form-field full-width">
+                    <span>Customer</span>
+                    <select name="CustomerID" required></select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field full-width">
+                    <span>SIM Card (belonging to this customer)</span>
+                    <select name="SIMID" required></select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Bill Date</span>
+                    <input type="date" name="BillDate" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Due Date</span>
+                    <input type="date" name="DueDate" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field full-width">
+                    <span>Base Amount (₹, before GST)</span>
+                    <input type="number" name="BaseAmount" min="0.01" step="0.01" required>
+                    <small class="field-error"></small>
+                </label>
+
+            </div>
+
+            <!-- Preview only: SQL Server calculates the real values -->
+            <p id="bill-preview" class="form-note">GST (18%): ₹0.00 · Total: ₹0.00</p>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" data-close-dialog>Cancel</button>
+                <button type="submit" class="primary-btn" id="bill-save-btn">Create Bill</button>
+            </div>
+
+        </form>
+    </dialog>
+
+
+    <!-- RECORD PAYMENT -->
+    <dialog id="payment-dialog" class="modal">
+        <form id="payment-form" novalidate>
+
+            <div class="modal-header">
+                <h2>Record Payment</h2>
+                <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+            </div>
+
+            <div class="alert form-error" hidden></div>
+
+            <div class="form-grid">
+
+                <label class="form-field full-width">
+                    <span>Bill (unpaid bills only)</span>
+                    <select name="BillID" required></select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Amount (₹)</span>
+                    <input type="number" name="Amount" min="0.01" step="0.01" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field" data-roles="admin">
+                    <span>Payment Date</span>
+                    <input type="date" name="PaymentDate" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Payment Mode</span>
+                    <select name="PaymentMode" required>
+                        <option value="UPI">UPI</option>
+                        <option value="Card">Card</option>
+                        <option value="Cash">Cash</option>
+                        <option value="NetBanking">NetBanking</option>
+                    </select>
+                    <small class="field-error"></small>
+                </label>
+
+            </div>
+
+            <p id="payment-balance-note" class="form-note">Choose a bill to see its remaining balance.</p>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" data-close-dialog>Cancel</button>
+                <button type="submit" class="primary-btn" id="payment-save-btn">Record Payment</button>
+            </div>
+
+        </form>
+    </dialog>
+
+
+    <!-- NEW / EDIT SUPPORT TICKET -->
+    <dialog id="ticket-dialog" class="modal">
+        <form id="ticket-form" novalidate>
+
+            <div class="modal-header">
+                <h2 id="ticket-form-title">New Ticket</h2>
+                <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+            </div>
+
+            <div class="alert form-error" hidden></div>
+
+            <div class="form-grid">
+
+                <label class="form-field full-width" data-roles="admin">
+                    <span>Customer</span>
+                    <select name="CustomerID" required></select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field full-width">
+                    <span>Subject</span>
+                    <input type="text" name="Subject" maxlength="100" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field full-width">
+                    <span>Description</span>
+                    <textarea name="Description" rows="3" maxlength="500"></textarea>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field" data-roles="admin">
+                    <span>Status</span>
+                    <select name="Status" required>
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Priority</span>
+                    <select name="Priority" required>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field" data-roles="admin">
+                    <span>Ticket Date</span>
+                    <input type="date" name="TicketDate" required>
+                    <small class="field-error"></small>
+                </label>
+
+            </div>
+
+            <p id="ticket-edit-note" class="form-note" hidden>
+                Only Status and Priority can be changed for an existing ticket.
+            </p>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" data-close-dialog>Cancel</button>
+                <button type="submit" class="primary-btn" id="ticket-save-btn">Create Ticket</button>
+            </div>
+
+        </form>
+    </dialog>
+
+
+    <!-- ADD USER (admin) -->
+    <dialog id="user-dialog" class="modal">
+        <form id="user-form" novalidate>
+
+            <div class="modal-header">
+                <h2>Add User</h2>
+                <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+            </div>
+
+            <div class="alert form-error" hidden></div>
+
+            <div class="form-grid">
+
+                <label class="form-field">
+                    <span>Username</span>
+                    <input type="text" name="Username" maxlength="50" autocomplete="off" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Role</span>
+                    <select name="Role" required>
+                        <option value="Customer">Customer</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field full-width" id="user-customer-field">
+                    <span>Customer (who will use this login)</span>
+                    <select name="CustomerID"></select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Password</span>
+                    <input type="password" name="Password" autocomplete="new-password" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Confirm Password</span>
+                    <input type="password" name="ConfirmPassword" autocomplete="new-password" required>
+                    <small class="field-error"></small>
+                </label>
+
+            </div>
+
+            <p class="form-note">Usernames: 3–50 letters, numbers, dot, dash or underscore. Passwords: at least 8 characters.
+                Give the password to the user privately — they can change it after logging in.</p>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" data-close-dialog>Cancel</button>
+                <button type="submit" class="primary-btn" id="user-save-btn">Create User</button>
+            </div>
+
+        </form>
+    </dialog>
+
+
+    <!-- CHANGE MY PASSWORD / RESET A USER'S PASSWORD -->
+    <dialog id="password-dialog" class="modal">
+        <form id="password-form" novalidate>
+
+            <div class="modal-header">
+                <h2 id="password-form-title">Change Password</h2>
+                <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+            </div>
+
+            <div class="alert form-error" hidden></div>
+
+            <div class="form-grid">
+
+                <label class="form-field full-width" id="current-password-field">
+                    <span>Current Password</span>
+                    <input type="password" name="CurrentPassword" autocomplete="current-password">
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>New Password</span>
+                    <input type="password" name="NewPassword" autocomplete="new-password" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Confirm New Password</span>
+                    <input type="password" name="ConfirmPassword" autocomplete="new-password" required>
+                    <small class="field-error"></small>
+                </label>
+
+            </div>
+
+            <p class="form-note">At least 8 characters.</p>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" data-close-dialog>Cancel</button>
+                <button type="submit" class="primary-btn" id="password-save-btn">Save Password</button>
+            </div>
+
+        </form>
+    </dialog>
+
+
+    <!-- RECORD DAILY USAGE (admin) -->
+    <dialog id="usage-dialog" class="modal">
+        <form id="usage-form" novalidate>
+
+            <div class="modal-header">
+                <h2>Record Usage</h2>
+                <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+            </div>
+
+            <div class="alert form-error" hidden></div>
+
+            <div class="form-grid">
+
+                <label class="form-field full-width">
+                    <span>SIM Card</span>
+                    <select name="SIMID" required></select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Date</span>
+                    <input type="date" name="UsageDate" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Data used (MB)</span>
+                    <input type="number" name="DataUsedMB" min="0" step="0.01" value="0" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>Call minutes</span>
+                    <input type="number" name="VoiceMinutes" min="0" max="1440" step="1" value="0" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="form-field">
+                    <span>SMS</span>
+                    <input type="number" name="SMSCount" min="0" max="1000" step="1" value="0" required>
+                    <small class="field-error"></small>
+                </label>
+
+            </div>
+
+            <p class="form-note">One record per SIM per day. 1 GB = 1024 MB.</p>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" data-close-dialog>Cancel</button>
+                <button type="submit" class="primary-btn" id="usage-save-btn">Save Usage</button>
+            </div>
+
+        </form>
+    </dialog>
+
+
+    <!-- AI TICKET ASSISTANT (admin) -->
+    <dialog id="ai-ticket-dialog" class="modal modal-wide">
+        <div class="modal-body">
+
+            <div class="modal-header">
+                <h2 id="ai-ticket-title">AI Ticket Assistant</h2>
+                <button type="button" class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+            </div>
+
+            <div class="alert form-error" hidden></div>
+
+            <div id="ai-ticket-content" hidden>
+
+                <div class="ai-facts">
+                    <div class="ai-fact">
+                        <span>Category (AI)</span>
+                        <strong id="ai-ticket-category">—</strong>
+                        <small id="ai-ticket-confidence"></small>
+                    </div>
+                    <div class="ai-fact">
+                        <span>Suggested priority</span>
+                        <strong id="ai-ticket-priority">—</strong>
+                        <small id="ai-ticket-priority-reason"></small>
+                    </div>
+                </div>
+
+                <p class="form-note" id="ai-ticket-keywords"></p>
+
+                <label class="form-field full-width">
+                    <span>Draft reply (uses this customer's real data — read and edit before sending)</span>
+                    <textarea id="ai-ticket-reply" rows="12"></textarea>
+                </label>
+
+            </div>
+
+            <p id="ai-ticket-loading" class="form-note">Thinking…</p>
+
+            <div class="modal-footer">
+                <button type="button" class="secondary-btn" data-close-dialog>Close</button>
+                <button type="button" class="secondary-btn" id="ai-apply-priority-btn" hidden>Set priority</button>
+                <button type="button" class="primary-btn" id="ai-copy-reply-btn" hidden>Copy reply</button>
+            </div>
+
+        </div>
+    </dialog>
+
+
+    <!-- Small pop-up messages ("Customer added") appear here -->
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- config.js says where the API is (Docker replaces it automatically) -->
+    <script src="config.js?v=10"></script>
+    <!-- ?v=10 forces the browser to load the new files instead of cached ones -->
+    <script src="script.js?v=10"></script>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar 2024-2027. One row per day.
+    columns:
+      - name: date_key
+        description: Day as an integer yyyymmdd - the key facts use.
+        data_tests: [unique, not_null]
+
+  - name: dim_customer
+    description: Customers (current attributes, personal data masked) with status derived from their SIM history.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: customer_status
+        description: Active (has an active SIM), Suspended, Churned (all SIMs inactive) or No SIM.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Active", "Suspended", "Churned", "No SIM"]
+      - name: churn_date
+        description: Day the customer's last SIM became inactive (churned customers only).
+      - name: tenure_days
+        description: Days since registration.
+
+  - name: dim_plan
+    description: Plans with price and allowances.
+    columns:
+      - name: plan_id
+        data_tests: [unique, not_null]
+      - name: price_per_gb
+        description: Monthly price divided by the data allowance.
+
+  - name: dim_sim
+    description: SIM cards, SCD Type 2 - one row per version (plan, status or owner change).
+    columns:
+      - name: sim_key
+        description: Surrogate key of the version. Facts join on this.
+        data_tests: [unique, not_null]
+      - name: sim_id
+        data_tests: [not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_id
+      - name: plan_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_plan')
+                field: plan_id
+
+  - name: dim_cell
+    description: Cell towers (reference data, dbt seed).
+    columns:
+      - name: cell_id
+        data_tests: [unique, not_null]
+
+  - name: fct_usage_daily
+    description: >
+      Network usage per SIM per day, built incrementally from CDR events. Each run recomputes
+      the last few days (var late_arrival_days) so late events land on the right day.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [sim_id, usage_date]
+    columns:
+      - name: sim_key
+        description: SIM version valid on that day (so usage is linked to the plan at the time).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sim')
+                field: sim_key
+      - name: date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: data_mb
+        description: Mobile data used, in MB.
+      - name: voice_minutes
+        description: Call minutes.
+      - name: dropped_calls
+        description: Calls that disconnected unexpectedly.
+
+  - name: fct_cell_daily
+    description: Calls, drops and data per cell tower per day (network quality).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [cell_id, usage_date]
+    columns:
+      - name: cell_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_cell')
+                field: cell_id
+
+  - name: fct_recharges
+    description: Prepaid recharges, linked to the SIM version (plan) valid that day.
+    columns:
+      - name: recharge_id
+        data_tests: [unique, not_null]
+      - name: sim_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sim')
+                field: sim_key
+
+  - name: fct_bills
+    description: Postpaid bills with paid amount, balance and days to pay.
+    columns:
+      - name: bill_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_id
+      - name: balance
+        description: Amount still owed (incl. GST).
+      - name: paid_on_time
+        description: Fully paid on or before the due date.
+
+  - name: fct_payments
+    description: Payments against bills.
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+      - name: bill_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_bills')
+                field: bill_id
+
+  - name: fct_tickets
+    description: Support tickets (latest status) with a keyword category.
+    columns:
+      - name: ticket_id
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Network", "Billing", "Recharge", "SIM & Activation", "Plan Change", "Other"]

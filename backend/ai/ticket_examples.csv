@@ -1,0 +1,151 @@
+category,text
+Network,No network signal in my area since morning
+Network,Internet is very slow cannot even load websites
+Network,Calls keep dropping in the middle of the conversation
+Network,4G not working only showing E or 2G
+Network,Mobile data is on but nothing loads
+Network,Customer is experiencing slow internet speed
+Network,No signal inside my house but works outside
+Network,Voice is breaking during calls other person cannot hear me
+Network,Network issue in Pune Kothrud area for two days
+Network,Unable to make or receive calls shows emergency calls only
+Network,Data speed is below 1 Mbps since Monday
+Network,Video calls freeze and buffer all the time
+Network,Hotspot connects but there is no internet
+Network,Outage in my locality nobody has network
+Network,Signal bars keep going up and down
+Network,Cannot browse internet while roaming in another state
+Network,VoLTE calls not connecting
+Network,Network coverage very poor in my office building
+Network,Internet disconnects every few minutes
+Network,Call quality is bad lot of noise and echo
+Network,SMS not being delivered and network shows weak
+Network,Page loading takes forever on mobile data
+Network,Tower problem near my home no service at night
+Network,Network Issue
+Network,Slow data speed even with full signal
+Billing,I was charged twice for the same bill
+Billing,My bill amount is higher than my plan price
+Billing,Please explain the GST charged on my bill
+Billing,Wrong amount on this month's invoice
+Billing,I paid the bill but it still shows unpaid
+Billing,Need a copy of my last bill
+Billing,Extra charges added to my bill that I did not use
+Billing,Bill due date is wrong please correct it
+Billing,Late fee added even though I paid on time
+Billing,Payment deducted from bank but bill not updated
+Billing,Why is my postpaid bill so high this month
+Billing,I want a breakdown of the charges on my bill
+Billing,Overdue status shown but I already paid
+Billing,Refund the extra money I paid on my bill
+Billing,Bill generated for a SIM I do not use
+Billing,Billing Query
+Billing,Charged for roaming but I did not travel
+Billing,Received bill with incorrect name and address
+Billing,UPI payment for bill failed but money debited
+Billing,Need GST invoice for my company
+Billing,My autopay charged the wrong amount
+Billing,Bill shows previous dues that were already cleared
+Billing,How can I pay my bill in parts
+Billing,Card payment for bill went through twice
+Billing,Invoice total does not match plan rate plus tax
+Recharge,Recharge done but plan not activated
+Recharge,Money deducted for recharge but balance not added
+Recharge,Recharge failed but amount debited from my account
+Recharge,I recharged the wrong number please help
+Recharge,Data pack not added after recharge
+Recharge,Recharge successful but still no outgoing calls
+Recharge,Cannot recharge using UPI keeps showing error
+Recharge,Recharge validity is less than promised
+Recharge,Talktime not credited after recharge
+Recharge,Recharge Issue
+Recharge,Please reverse my recharge done by mistake
+Recharge,Recharged with 299 but got benefits of 199 plan
+Recharge,Netbanking recharge pending for hours
+Recharge,Recharge coupon code not working
+Recharge,Recharge benefits expired early
+Recharge,Recharge transaction shows failed in app
+Recharge,I did a recharge with cash at the store but it is not reflecting
+Recharge,Cashback for recharge not received
+Recharge,Recharge history not showing my last top up
+Recharge,Card recharge declined but money gone
+Recharge,Want to know when my current recharge expires
+Recharge,Double recharge happened by mistake
+Recharge,Top up done yesterday not credited
+Recharge,Recharge not reflecting in balance
+Recharge,Prepaid recharge not activated after payment
+SIM & Activation,My SIM card is not working shows no SIM
+SIM & Activation,New SIM not activated even after 24 hours
+SIM & Activation,SIM card blocked please unblock
+SIM & Activation,Lost my phone please block my SIM
+SIM & Activation,Need a replacement SIM card
+SIM & Activation,Want to convert my SIM to eSIM
+SIM & Activation,SIM shows invalid SIM error
+SIM & Activation,My SIM was suspended without any reason
+SIM & Activation,PUK code required SIM locked
+SIM & Activation,Port in request pending SIM not active
+SIM & Activation,Need to reactivate my inactive SIM
+SIM & Activation,SIM Activation
+SIM & Activation,SIM damaged need a new one with same number
+SIM & Activation,KYC verification pending for new SIM
+SIM & Activation,Upgrade my old SIM to 4G SIM
+SIM & Activation,SIM not detected in new phone
+SIM & Activation,Want to port out my number to another operator
+SIM & Activation,Second SIM activation is taking too long
+SIM & Activation,SIM deactivated after I changed phone
+SIM & Activation,Stolen mobile block number immediately
+SIM & Activation,Need SIM swap for damaged card
+SIM & Activation,Activation of new connection still pending
+SIM & Activation,Why is my SIM status inactive
+SIM & Activation,MNP request rejected please help
+SIM & Activation,Number not working after SIM change
+Plan Change,I want to change my plan to a cheaper one
+Plan Change,Upgrade me to a plan with more data
+Plan Change,Which plan is best for 2 GB daily data
+Plan Change,Switch from prepaid to postpaid
+Plan Change,Convert my postpaid connection to prepaid
+Plan Change,Need a plan with unlimited calls
+Plan Change,Suggest a plan under 300 rupees
+Plan Change,Downgrade my plan from next month
+Plan Change,Is there a family plan available
+Plan Change,Plan Change Request
+Plan Change,Want more SMS in my plan
+Plan Change,Add international roaming pack to my plan
+Plan Change,What plans do you have with OTT benefits
+Plan Change,My current plan data is not enough
+Plan Change,Change my plan to yearly validity
+Plan Change,Compare 299 and 499 plans for me
+Plan Change,Looking for a plan with more voice minutes
+Plan Change,I want to move to the Smart 499 plan
+Plan Change,Remove extra add on pack from my plan
+Plan Change,Need a data only plan for my tablet
+Plan Change,Want to upgrade plan for higher speed
+Plan Change,Can I change my plan in the middle of the month
+Plan Change,Recommend a plan for a student
+Plan Change,Lower my monthly plan cost
+Plan Change,Plan migration request to new tariff
+Account & Other,Please update my email address
+Account & Other,Change the address on my account
+Account & Other,I want to close my account
+Account & Other,How do I reset my login password
+Account & Other,Update my alternate phone number
+Account & Other,I am getting spam calls please help
+Account & Other,Request for call detail records
+Account & Other,Change the name on my connection
+Account & Other,Feedback about your customer service
+Account & Other,Caller tune not working
+Account & Other,Do not disturb service activation
+Account & Other,How to check my account details
+Account & Other,General enquiry about your services
+Account & Other,Complaint about rude store staff
+Account & Other,Want to transfer ownership of my number
+Account & Other,Request to stop promotional messages
+Account & Other,Need my customer ID
+Account & Other,Update my KYC address details
+Account & Other,Store timings and location enquiry
+Account & Other,Unknown charges for value added services
+Account & Other,App login not working
+Account & Other,Request to update date of birth on account
+Account & Other,Thank you for resolving my issue
+Account & Other,How do I contact customer care
+Account & Other,Want to know my account registration date

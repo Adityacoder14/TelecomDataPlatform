@@ -1,0 +1,12 @@
+# Data platform (pipeline + dbt). Python 3.11 - 3.13.
+# Airflow is NOT listed here: it runs in Docker (airflow/), where these packages
+# are installed in their own virtual environment so they never clash with Airflow's.
+dbt-core==1.12.6
+dbt-duckdb==1.11.0
+duckdb==1.5.6
+pyarrow==26.0.0
+pandas>=2.2,<3.1
+numpy>=1.26
+sqlalchemy>=2.0,<2.2
+pyodbc>=5.1        # only used with TDP_SOURCE=sqlserver (needs Microsoft ODBC Driver 18)
+pytest>=8

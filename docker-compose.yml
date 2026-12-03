@@ -1,0 +1,38 @@
+# =============================================================
+# Telecom Management System - run everything with Docker
+#
+#   1. Copy .env.example to .env and fill in your values
+#   2. docker compose up --build
+#   3. Open http://localhost:8080
+#
+# The database is your existing SQL Server on this computer
+# (it is NOT recreated inside Docker).
+# =============================================================
+
+name: telecom-management-system
+
+services:
+
+  backend:
+    build: ./backend
+    # --root-path /api lets the API docs work at http://localhost:8080/api/docs
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001",
+              "--root-path", "/api", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in the .env file (see .env.example)}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in the .env file (see .env.example)}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    extra_hosts:
+      # Lets the container reach SQL Server running on this Windows computer
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

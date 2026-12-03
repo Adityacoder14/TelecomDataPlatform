@@ -1,0 +1,60 @@
+// =====================================================================
+// DAX measures for the Telecom dashboard.
+// Create a table for them: Home > Enter data > name it "_Measures" > Load,
+// then Modeling > New measure and paste each one (one measure at a time).
+// =====================================================================
+
+// ---------------- Revenue ----------------
+Recharge Revenue = SUM ( fct_recharges[amount] )
+
+Billed Revenue = SUM ( fct_bills[base_amount] )
+
+Total Revenue = [Recharge Revenue] + [Billed Revenue]
+
+Collected = SUM ( fct_payments[amount] )
+
+Outstanding = SUM ( fct_bills[balance] )
+
+Revenue MoM % =
+VAR CurrentRevenue = [Total Revenue]
+VAR PreviousRevenue = CALCULATE ( [Total Revenue], DATEADD ( dim_date[date], -1, MONTH ) )
+RETURN DIVIDE ( CurrentRevenue - PreviousRevenue, PreviousRevenue )
+
+On-time Payment Rate =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( fct_bills ), fct_bills[paid_on_time] = TRUE () ),
+    CALCULATE ( COUNTROWS ( fct_bills ), fct_bills[status] = "Paid" )
+)
+
+// ---------------- Subscribers ----------------
+Active SIMs =
+CALCULATE ( DISTINCTCOUNT ( dim_sim[sim_id] ), dim_sim[is_current] = TRUE (), dim_sim[status] = "Active" )
+
+ARPU (latest month) =
+VAR LastMonth = MAXX ( FILTER ( mart_revenue_monthly, mart_revenue_monthly[is_partial_month] = FALSE () ), mart_revenue_monthly[month_start] )
+RETURN CALCULATE ( MAX ( mart_revenue_monthly[arpu] ), mart_revenue_monthly[month_start] = LastMonth )
+
+Churned Customers = CALCULATE ( COUNTROWS ( dim_customer ), dim_customer[customer_status] = "Churned" )
+
+Monthly Churn Rate (latest) =
+VAR LastMonth = MAX ( mart_churn_monthly[month_start] )
+RETURN CALCULATE ( MAX ( mart_churn_monthly[churn_rate] ), mart_churn_monthly[month_start] = LastMonth )
+
+// ---------------- Network ----------------
+Data Used (TB) = DIVIDE ( SUM ( fct_usage_daily[data_mb] ), 1024 * 1024 )
+
+Calls = SUM ( fct_usage_daily[calls] )
+
+Dropped Calls = SUM ( fct_usage_daily[dropped_calls] )
+
+Call Drop Rate = DIVIDE ( [Dropped Calls], [Calls] )
+
+Cell Drop Rate = DIVIDE ( SUM ( fct_cell_daily[dropped_calls] ), SUM ( fct_cell_daily[calls] ) )
+
+Problem Cells = CALCULATE ( COUNTROWS ( mart_cell_quality_30d ), mart_cell_quality_30d[is_problem_cell] = TRUE () )
+
+// ---------------- Support ----------------
+Open Tickets = CALCULATE ( COUNTROWS ( fct_tickets ), fct_tickets[is_open] = TRUE () )
+
+Network Tickets Share =
+DIVIDE ( CALCULATE ( COUNTROWS ( fct_tickets ), fct_tickets[category] = "Network" ), COUNTROWS ( fct_tickets ) )

@@ -1,0 +1,61 @@
+# =============================================================
+# Airflow for the Telecom Data Platform (runs on your laptop, free)
+#
+#   cd data_platform/orchestration
+#   docker compose up --build            (demo source)
+#   open http://localhost:8081            (no login: local use only)
+#
+# To extract from your real SQL Server instead of the demo copy:
+#   docker compose --env-file ../../.env up --build      with TDP_SOURCE=sqlserver in that .env
+#
+# Uses about 3 GB of memory while a run is active (Spark ~1 GB). Stop with:  docker compose down
+# =============================================================
+
+name: telecom-data-platform
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow          # Airflow's own metadata DB, only reachable inside Docker
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  airflow:
+    build:
+      context: ..
+      dockerfile: orchestration/Dockerfile
+    command: standalone
+    ports:
+      - "8081:8080"                       # 8080 is used by the web app
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/tdp/orchestration/dags
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"   # no login screen - fine on a laptop, never on a server
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Kolkata
+      TDP_HOME: /opt/tdp
+      TDP_PYTHON: /opt/airflow/tdp_venv/bin/python
+      TDP_DATA_DIR: /opt/tdp/data
+      TDP_SOURCE: ${TDP_SOURCE:-demo}
+      DATABASE_URL: ${DATABASE_URL:-}
+    volumes:
+      - ..:/opt/tdp                       # pipeline code, dbt project and the data folder
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach SQL Server on this Windows computer
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  airflow-db:

@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: int_sim_cards__scd2
+    description: >
+      SCD Type 2 history of SIM cards rebuilt from daily snapshots (gaps and islands).
+      One row per version; a version changes when the customer, plan or status changes.
+    columns:
+      - name: sim_key
+        description: Surrogate key of the version (hash of sim_id and the day the version started).
+        data_tests: [unique, not_null]
+      - name: valid_from
+        description: First day this version applies.
+      - name: valid_to
+        description: Last day this version applies (9999-12-31 for the current version).
+      - name: is_current
+        description: True for the version valid today.
+
+  - name: int_cdr__events_with_sim
+    description: Events joined point-in-time to the SIM version valid on the event date.
+
+  - name: int_cdr__orphan_events
+    description: Events whose SIM number is unknown. Their share is limited by a test.
+
+unit_tests:
+  - name: scd2_creates_a_version_per_change
+    description: A plan change and a deactivation give three versions with closed date ranges.
+    model: int_sim_cards__scd2
+    given:
+      - input: ref('stg_oltp__sim_card_snapshots')
+        rows:
+          - {sim_id: 1, sim_number: "9800000001", customer_id: 7, plan_id: 3, status: Active,   activation_date: 2026-01-10, snapshot_date: 2026-10-01}
+          - {sim_id: 1, sim_number: "9800000001", customer_id: 7, plan_id: 3, status: Active,   activation_date: 2026-01-10, snapshot_date: 2026-10-02}
+          - {sim_id: 1, sim_number: "9800000001", customer_id: 7, plan_id: 4, status: Active,   activation_date: 2026-01-10, snapshot_date: 2026-10-03}
+          - {sim_id: 1, sim_number: "9800000001", customer_id: 7, plan_id: 4, status: Inactive, activation_date: 2026-01-10, snapshot_date: 2026-10-05}
+    expect:
+      rows:
+        - {sim_id: 1, version_number: 1, plan_id: 3, status: Active,   valid_from: 2026-01-10, valid_to: 2026-10-02, is_current: false}
+        - {sim_id: 1, version_number: 2, plan_id: 4, status: Active,   valid_from: 2026-10-03, valid_to: 2026-10-04, is_current: false}
+        - {sim_id: 1, version_number: 3, plan_id: 4, status: Inactive, valid_from: 2026-10-05, valid_to: 9999-12-31, is_current: true}
+
+  - name: scd2_closes_sims_deleted_from_the_source
+    description: A SIM missing from the latest snapshot is closed on the last day it was seen.
+    model: int_sim_cards__scd2
+    given:
+      - input: ref('stg_oltp__sim_card_snapshots')
+        rows:
+          - {sim_id: 1, sim_number: "9800000001", customer_id: 7, plan_id: 3, status: Active, activation_date: 2026-10-01, snapshot_date: 2026-10-01}
+          - {sim_id: 2, sim_number: "9800000002", customer_id: 8, plan_id: 3, status: Active, activation_date: 2026-10-01, snapshot_date: 2026-10-01}
+          - {sim_id: 2, sim_number: "9800000002", customer_id: 8, plan_id: 3, status: Active, activation_date: 2026-10-01, snapshot_date: 2026-10-02}
+    expect:
+      rows:
+        - {sim_id: 1, valid_to: 2026-10-01, is_current: false, is_deleted_in_source: true}
+        - {sim_id: 2, valid_to: 9999-12-31, is_current: true,  is_deleted_in_source: false}

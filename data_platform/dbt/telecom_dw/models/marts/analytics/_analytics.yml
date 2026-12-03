@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: mart_revenue_monthly
+    description: >
+      Revenue by month: prepaid recharges + postpaid bills (excl. GST), collections, and ARPU
+      (revenue per active SIM). ARPU is only shown for months covered by SIM snapshots.
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]
+      - name: arpu
+        description: Average revenue per active SIM at month end.
+      - name: is_partial_month
+        description: True when the data does not cover the whole month (the first and the current month).
+
+  - name: mart_cell_quality_30d
+    description: Call-drop and failure rates per cell tower over the last 30 days, ranked within each city.
+    columns:
+      - name: cell_id
+        data_tests: [unique, not_null]
+      - name: drop_rate
+        description: Dropped calls / calls.
+      - name: is_problem_cell
+        description: At least 200 calls and a drop rate above var problem_cell_drop_rate (3%).
+
+  - name: mart_plan_utilisation
+    description: How much of their plan active SIMs used in the last 30 days (up-sell / down-sell signals).
+    columns:
+      - name: plan_id
+        data_tests: [unique, not_null]
+      - name: share_under_20pct
+        description: Share of SIMs that used less than 20% of their data allowance.
+      - name: share_over_90pct
+        description: Share of SIMs that used more than 90% of their data allowance.
+
+  - name: mart_churn_monthly
+    description: Monthly SIM churn rate (SIMs deactivated / SIMs active at month start).
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]
+      - name: churn_rate
+        description: Share of SIMs active at the start of the month that became inactive during it.
+
+  - name: mart_customer_360
+    description: >
+      One row per customer with status, spend, usage trend, network experience, overdue bills
+      and complaints - a feature table for retention work or a future churn model.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: data_change_pct
+        description: >
+          Data used in the last 30 days vs the 30 days before, in %. Empty until the
+          warehouse holds 60 days of network data (a partial window would mislead).
+      - name: drop_rate_30d
+        description: Share of this customer's calls that dropped in the last 30 days.
+      - name: days_since_last_usage
+        description: Days since any SIM of the customer last used the network.

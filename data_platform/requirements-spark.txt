@@ -1,0 +1,3 @@
+# Optional: the PySpark step (needs Java 17+). Installed in the Airflow image and in CI.
+# On a Windows laptop the step is skipped automatically and runs in Docker instead.
+pyspark==4.2.0

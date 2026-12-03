@@ -1,0 +1,18 @@
+{
+  "name": "Telecom Data Platform",
+  "dataColors": ["#2563EB", "#0EA5A4", "#F59E0B", "#7C3AED", "#DB2777", "#16A34A", "#64748B", "#EA580C"],
+  "good": "#16A34A",
+  "neutral": "#F59E0B",
+  "bad": "#DC2626",
+  "maximum": "#1E3A8A",
+  "center": "#93C5FD",
+  "minimum": "#EFF6FF",
+  "background": "#FFFFFF",
+  "foreground": "#1F2937",
+  "tableAccent": "#2563EB",
+  "textClasses": {
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 14, "color": "#1F2937" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#4B5563" },
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 26, "color": "#1F2937" }
+  }
+}

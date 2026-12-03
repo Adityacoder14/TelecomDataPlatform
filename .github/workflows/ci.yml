@@ -1,0 +1,111 @@
+# Runs on every push and pull request:
+#   1. web app API tests (SQLite, no SQL Server needed)
+#   2. data platform: unit tests + the whole pipeline on a small demo dataset,
+#      including every dbt model, data test and unit test; on Python 3.12 also the
+#      PySpark job and its reconciliation with dbt
+#   3. Airflow DAG integrity (the DAG imports and has the expected shape)
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  app-tests:
+    name: Web app API tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  data-platform:
+    name: Data pipeline (Python ${{ matrix.python }}, Spark ${{ matrix.spark }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.11"
+            spark: "off"
+          - python: "3.12"
+            spark: "on"          # Java + PySpark installed; the Spark step must run
+    defaults:
+      run:
+        working-directory: data_platform
+    env:
+      TDP_SOURCE: demo
+      TDP_SPARK: ${{ matrix.spark }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - uses: actions/setup-java@v4
+        if: matrix.spark == 'on'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pip install -r requirements.txt
+      - if: matrix.spark == 'on'
+        run: pip install -r requirements-spark.txt
+
+      - name: Unit and integration tests
+        run: python -m pytest -q tests
+
+      - name: Full pipeline on demo data (300 customers, 10 days)
+        run: python -m pipeline demo --customers 300 --days 10
+
+      - name: Next day - incremental run with all quality checks
+        run: python -m pipeline run --date "$(date -d tomorrow +%F)"
+
+      - name: Run summary
+        run: python -m pipeline status
+
+      - name: Data dictionary is up to date with the models
+        if: matrix.python == '3.12'
+        run: |
+          python -m pipeline docs
+          git diff --stat --exit-code -- docs/DATA_DICTIONARY.md || {
+            echo "::warning::docs/DATA_DICTIONARY.md changed - run 'python -m pipeline docs' and commit it"; }
+
+      - name: Keep the gold layer as a build artifact
+        if: matrix.python == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold-parquet
+          path: data_platform/data/gold/
+          retention-days: 7
+
+  airflow-dag:
+    name: Airflow DAG integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Airflow 3.3.2 (official constraints)
+        run: |
+          pip install "apache-airflow==3.3.2" pytest \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.3.2/constraints-3.12.txt"
+      - name: DAG tests
+        run: |
+          airflow db migrate
+          python -m pytest -q data_platform/orchestration/tests
+        env:
+          AIRFLOW__CORE__LOAD_EXAMPLES: "False"

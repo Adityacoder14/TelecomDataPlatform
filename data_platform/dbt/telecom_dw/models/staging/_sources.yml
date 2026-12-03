@@ -1,0 +1,38 @@
+version: 2
+
+sources:
+  - name: bronze_oltp
+    description: >
+      Raw copies of the app's SQL Server tables, extracted by pipeline/extract.py as Parquet.
+      Snapshot tables have one folder per day (snapshot_date=...); incremental tables have one
+      folder per extract (extract_date=...).
+    meta:
+      external_location: >-
+        read_parquet('{{ env_var('TDP_BRONZE', '../../data/bronze') }}/oltp/{name}/*/*.parquet',
+                     hive_partitioning = true, union_by_name = true)
+    tables:
+      - name: customers
+        description: Daily snapshots of Customers.
+      - name: plans
+        description: Daily snapshots of Plans.
+      - name: sim_cards
+        description: Daily snapshots of SIMCards - the history of plan and status changes comes from these.
+      - name: bills
+        description: Daily snapshots of Bills (status changes from Unpaid to Paid / Overdue).
+      - name: support_tickets
+        description: Daily snapshots of SupportTickets.
+      - name: recharges
+        description: Append-only Recharges, extracted incrementally by RechargeID.
+      - name: payments
+        description: Append-only Payments, extracted incrementally by PaymentID.
+
+  - name: bronze_cdr
+    description: Call Detail Records from the (synthetic) network feed, validated by pipeline/ingest.py.
+    meta:
+      external_location: >-
+        read_parquet('{{ env_var('TDP_BRONZE', '../../data/bronze') }}/cdr/*/*.parquet',
+                     hive_partitioning = true, union_by_name = true)
+    tables:
+      - name: cdr_events
+        description: One row per data session, call or SMS. May contain duplicates and late events.
+        loaded_at_field: _ingested_at

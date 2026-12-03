@@ -1,0 +1,8 @@
+# Not copied into the Docker image
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+.secret_key
+.env

@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: stg_oltp__customers
+    description: Latest snapshot of each customer, with personal data masked (silver layer).
+    columns:
+      - name: customer_id
+        description: Customer ID from the app.
+        data_tests: [unique, not_null]
+      - name: phone_masked
+        description: Phone number with only the last 4 digits kept.
+      - name: email_domain
+        description: Domain part of the email (e.g. gmail.com) - the full address is not stored.
+      - name: email_hash
+        description: SHA-256 of the lower-case email, so records can still be matched without storing the address.
+        data_tests: [not_null]
+
+  - name: stg_oltp__plans
+    description: Latest snapshot of plans.
+    columns:
+      - name: plan_id
+        data_tests: [unique, not_null]
+      - name: plan_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Prepaid", "Postpaid"]
+
+  - name: stg_oltp__sim_card_snapshots
+    description: Every daily snapshot of every SIM card (input for SCD Type 2).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [sim_id, snapshot_date]
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Active", "Suspended", "Inactive"]
+
+  - name: stg_oltp__bills
+    description: Latest state of each bill.
+    columns:
+      - name: bill_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Paid", "Unpaid", "Overdue"]
+      - name: due_date
+        data_tests:
+          - expression_is_true:
+              arguments:
+                expression: "due_date >= bill_date"
+
+  - name: stg_oltp__support_tickets
+    description: Latest state of each support ticket, with a keyword-based category.
+    columns:
+      - name: ticket_id
+        data_tests: [unique, not_null]
+
+  - name: stg_oltp__recharges
+    description: Prepaid recharges, de-duplicated across incremental extracts.
+    columns:
+      - name: recharge_id
+        data_tests: [unique, not_null]
+      - name: amount
+        data_tests:
+          - expression_is_true:
+              arguments:
+                expression: "amount > 0"
+
+  - name: stg_oltp__payments
+    description: Bill payments, de-duplicated across incremental extracts.
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+      - name: amount
+        data_tests:
+          - expression_is_true:
+              arguments:
+                expression: "amount > 0"
+
+  - name: stg_cdr__events
+    description: Network events, one row per event_id (re-sent duplicates removed), event types normalised.
+    columns:
+      - name: event_id
+        description: Unique ID of the event in the feed.
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["DATA", "VOICE", "SMS"]
+      - name: call_result
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["COMPLETED", "DROPPED", "FAILED"]
+      - name: event_date
+        description: Day the event happened (can be the day before load_date for late events).
+      - name: load_date
+        description: Day of the feed file the event arrived in.

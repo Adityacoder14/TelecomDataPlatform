@@ -1,0 +1,9 @@
+# dbt connection profile. The pipeline sets TDP_WAREHOUSE; the default works
+# when dbt is run by hand from this folder.
+telecom_dw:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('TDP_WAREHOUSE', '../../data/warehouse/telecom_dw.duckdb') }}"
+      threads: 4
